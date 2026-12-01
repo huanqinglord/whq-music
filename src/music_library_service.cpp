@@ -142,9 +142,12 @@ void collectLibraryRefresh(QPromise<LibraryRefreshResult> &promise,
         }
         paths.insert(normalizedPath(song.path));
         const QFileInfo file(song.path);
-        if (!file.exists() && !song.contentSha256.isEmpty()) {
-            missingDirectories.insert(file.absolutePath());
-            missingByHash[song.contentSha256].append(song);
+        if (!file.isFile()) {
+            result.missingSongIds.append(song.id);
+            if (!song.contentSha256.isEmpty()) {
+                missingDirectories.insert(file.absolutePath());
+                missingByHash[song.contentSha256].append(song);
+            }
         } else if (file.isFile() && song.contentSha256.isEmpty()) {
             const QString hash = fileSha256(song.path, [&promise] {
                 return promise.isCanceled();
@@ -194,6 +197,7 @@ void collectLibraryRefresh(QPromise<LibraryRefreshResult> &promise,
         if (originals.size() == 1 && match.value().size() == 1) {
             const auto &original = originals.first();
             const QString path = match.value().first();
+            result.missingSongIds.removeAll(original.id);
             result.pathUpdates.append({original.id, original.path,
                                        QFileInfo(path).completeBaseName(), path, match.key()});
         }

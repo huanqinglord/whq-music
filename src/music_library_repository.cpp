@@ -371,6 +371,13 @@ bool MusicLibraryRepository::applyRefresh(const LibraryRefreshResult &result, QS
                     return false;
                 }
             }
+            for (const qint64 songId : result.missingSongIds) {
+                query.prepare(QStringLiteral("DELETE FROM songs WHERE id=?"));
+                query.addBindValue(songId);
+                if (!query.exec()) {
+                    return false;
+                }
+            }
             return true;
         },
         error);

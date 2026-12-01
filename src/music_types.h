@@ -56,6 +56,7 @@ struct LibraryRefreshResult
 {
     QList<LibraryPathUpdate> pathUpdates;
     QList<LibraryHashUpdate> hashUpdates;
+    QList<qint64> missingSongIds;
     QString error;
 };
 

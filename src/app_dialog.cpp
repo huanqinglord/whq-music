@@ -156,13 +156,7 @@ bool AppDialog::nativeEvent(const QByteArray &eventType, void *message, qintptr 
     if (eventType == "windows_generic_MSG" && message != nullptr) {
         const auto *nativeMessage = static_cast<MSG *>(message);
         if (nativeMessage->message == WM_CLOSE && parentWidget() != nullptr) {
-            const QList<QDialog *> dialogs = parentWidget()->findChildren<QDialog *>();
-            for (QDialog *dialog : dialogs) {
-                if (dialog != nullptr && dialog->isVisible()) {
-                    dialog->reject();
-                }
-            }
-            parentWidget()->close();
+            reject();
             if (result != nullptr) {
                 *result = 0;
             }
